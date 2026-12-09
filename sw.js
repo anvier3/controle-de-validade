@@ -3,7 +3,7 @@
    Coloque este arquivo na mesma pasta do index.html (raiz do site). */
 "use strict";
 
-var CACHE_NAME = "controle-validade-v1";
+var CACHE_NAME = "controle-validade-v2";
 
 /* Arquivos do app, relativos à pasta deste service worker.
    Cada um é tentado individualmente: se algum não existir neste

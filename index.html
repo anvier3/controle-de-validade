@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0b6b57">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="description" content="Controle de validade de produtos: cadastre itens, leia o código de barras, receba alertas de vencimento, veja o calendário mensal e o histórico — tudo salvo no seu aparelho.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,13 +20,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f2f5f3; --surface:#ffffff; --surface2:#eef3f0; --text:#12211c; --muted:#5f736a; --line:#dde7e1;
+  --bg:#f4f4f4; --surface:#ffffff; --surface2:#eeeeee; --text:#161616; --muted:#666666; --line:#e0e0e0;
   --brand:#0b6b57; --brand2:#0a5a49; --brand-soft:#dff2ea;
   --red:#c62f3b; --red-soft:#fde8ea; --amber:#9a6a00; --amber-soft:#fff3cf; --green:#147a4d; --green-soft:#e0f3e7;
-  --nav:#ffffff; --shadow:0 10px 30px rgba(10,50,38,.10); --radius:20px;
+  --nav:#ffffff; --shadow:0 10px 30px rgba(0,0,0,.08); --radius:20px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0d1512; --surface:#16211c; --surface2:#1c2a23; --text:#eaf4ee; --muted:#9db4a8; --line:#26382f; --brand:#2fb08c; --brand2:#2fb08c; --brand-soft:#173a2f; --red-soft:#3a1d21; --amber-soft:#3a3013; --green-soft:#173527; --nav:#121d18; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  :root{ --bg:#000000; --surface:#121212; --surface2:#1e1e1e; --text:#f5f5f5; --muted:#a8a8a8; --line:#2a2a2a; --brand:#2fb08c; --brand2:#2fb08c; --brand-soft:#1e1e1e; --red-soft:#3a1d21; --amber-soft:#3a3013; --green-soft:#16251a; --nav:#000000; --shadow:0 10px 30px rgba(0,0,0,.5); }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -33,7 +34,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif
 button,input,select,textarea{font:inherit;min-height:44px}
 button{cursor:pointer}
 .app{max-width:560px;margin:0 auto;padding:0 16px}
-@media(min-width:700px){ .app{max-width:680px} body{background:radial-gradient(900px 500px at 50% -100px,#cfe9dd 0,transparent 60%),var(--bg)} }
+@media(min-width:700px){ .app{max-width:680px} body{background:var(--bg)} }
 
 /* header */
 .top{padding:22px 2px 8px}
@@ -160,11 +161,6 @@ textarea{padding:11px 13px;min-height:74px;resize:vertical}
       <button class="chip" data-filter="expired">Vencidos</button>
       <button class="chip" data-filter="soon">Vence em 7 dias</button>
       <button class="chip" data-filter="ok">No prazo</button>
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <button class="btn" id="btnSample">Adicionar exemplos</button>
-      <button class="btn" id="btnExport">Exportar lista (.json)</button>
     </div>
 
     <h2 class="section-title">Produtos por vencimento</h2>
@@ -302,7 +298,7 @@ function renderList(){
   if(filter!=="all") list=list.filter(function(p){return statusOf(p)===filter;});
   if(query){ var q=query.toLowerCase(); list=list.filter(function(p){ return (p.name+" "+(p.brand||"")+" "+(p.barcode||"")+" "+p.category).toLowerCase().indexOf(q)>-1; }); }
   var el=document.getElementById("productList");
-  if(!products.length){ el.innerHTML='<div class="empty"><strong>Nenhum produto ainda</strong>Toque em “＋ Novo” para cadastrar o primeiro item, ou use “Adicionar exemplos” para ver como fica.</div>'; return; }
+  if(!products.length){ el.innerHTML='<div class="empty"><strong>Nenhum produto ainda</strong>Toque em “＋ Novo” para cadastrar o primeiro item.</div>'; return; }
   if(!list.length){ el.innerHTML='<div class="empty"><strong>Nada por aqui</strong>Nenhum produto combina com a busca ou o filtro escolhido.</div>'; return; }
   el.innerHTML=list.map(cardHTML).join("");
 }
@@ -472,21 +468,6 @@ document.getElementById("calGrid").addEventListener("click",function(e){
   renderCalendar();
 });
 
-/* ---------- sample / export / download ---------- */
-document.getElementById("btnSample").addEventListener("click",function(){
-  var t=today(); function d(off){ var x=new Date(t); x.setDate(x.getDate()+off); return x.toISOString().slice(0,10); }
-  products.push(
-    {id:uid(),name:"Leite integral 1L",brand:"",category:"Laticínios",qty:2,expiry:d(-2),barcode:"",place:"Geladeira",notes:"",image:"",createdAt:Date.now()},
-    {id:uid(),name:"Iogurte natural",brand:"",category:"Laticínios",qty:4,expiry:d(3),barcode:"",place:"Geladeira",notes:"",image:"",createdAt:Date.now()},
-    {id:uid(),name:"Arroz 5kg",brand:"",category:"Alimentos",qty:1,expiry:d(90),barcode:"",place:"Despensa",notes:"",image:"",createdAt:Date.now()},
-    {id:uid(),name:"Molho de tomate",brand:"",category:"Alimentos",qty:3,expiry:d(6),barcode:"",place:"Despensa",notes:"",image:"",createdAt:Date.now()}
-  );
-  persist(); renderAll();
-});
-document.getElementById("btnExport").addEventListener("click",function(){
-  var blob=new Blob([JSON.stringify({produtos:products,historico:history},null,2)],{type:"application/json"});
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="controle-de-validade.json"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-});
 /* ---------- init ---------- */
 document.getElementById("todayLabel").textContent=today().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
 renderAll();
@@ -499,7 +480,7 @@ renderAll();
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").catch(function(){
-      return navigator.serviceWorker.register("data:application/javascript;base64,LyogQ29udHJvbGUgZGUgVmFsaWRhZGUg4oCUIFNlcnZpY2UgV29ya2VyCiAgIENhY2hlIGLDoXNpY28gZG8gYXBwIChhcHAgc2hlbGwpIHBhcmEgZnVuY2lvbmFyIG9mZmxpbmUuCiAgIENvbG9xdWUgZXN0ZSBhcnF1aXZvIG5hIG1lc21hIHBhc3RhIGRvIGluZGV4Lmh0bWwgKHJhaXogZG8gc2l0ZSkuICovCiJ1c2Ugc3RyaWN0IjsKCnZhciBDQUNIRV9OQU1FID0gImNvbnRyb2xlLXZhbGlkYWRlLXYxIjsKCi8qIEFycXVpdm9zIGRvIGFwcCwgcmVsYXRpdm9zIMOgIHBhc3RhIGRlc3RlIHNlcnZpY2Ugd29ya2VyLgogICBDYWRhIHVtIMOpIHRlbnRhZG8gaW5kaXZpZHVhbG1lbnRlOiBzZSBhbGd1bSBuw6NvIGV4aXN0aXIgbmVzdGUKICAgZW5kZXJlw6dvLCBvcyBkZW1haXMgY29udGludWFtIHNlbmRvIGd1YXJkYWRvcy4gKi8KdmFyIFBSRUNBQ0hFID0gWwogICIuLyIsCiAgIi4vaW5kZXguaHRtbCIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuLi9pbmRleC5odG1sIgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKAogICAgICAgIFBSRUNBQ0hFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzZWd1ZSBzZW0gZXN0ZSBhcnF1aXZvICovIH0pOwogICAgICAgIH0pCiAgICAgICk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsKICAgIH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLm1hcChmdW5jdGlvbiAoa2V5KSB7CiAgICAgICAgICBpZiAoa2V5ICE9PSBDQUNIRV9OQU1FKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIH0pCiAgICAgICk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOwogICAgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgcmVxdWVzdCA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwoKICAvKiBOYXZlZ2HDp8OjbyAoYWJyaXIgbyBhcHApOiByZWRlIHByaW1laXJvOyBzZW0gaW50ZXJuZXQsIHVzYSBvIGNhY2hlLiAqLwogIGlmIChyZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXNwb25zZSkgewogICAgICAgIHZhciBjb3B5ID0gcmVzcG9uc2UuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRV9OQU1FKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzcG9uc2U7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuL2luZGV4Lmh0bWwiKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICAgIHJldHVybiBjYWNoZWQgfHwgY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIikgfHwgY2FjaGVzLm1hdGNoKCIuLyIpOwogICAgICAgIH0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIERlbWFpcyBhcnF1aXZvcyBkbyBwcsOzcHJpbyBzaXRlOiBjYWNoZSBwcmltZWlybywgcmVkZSBkZXBvaXMsCiAgICAgZ3VhcmRhbmRvIG5vIGNhY2hlIG8gcXVlIGZvciBiYWl4YWRvLiBTaXRlcyBleHRlcm5vcyAoZXguOiBPcGVuCiAgICAgRm9vZCBGYWN0cykgcGFzc2FtIGRpcmV0byBwZWxhIHJlZGUuICovCiAgdmFyIHVybCA9IG5ldyBVUkwocmVxdWVzdC51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwoKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXNwb25zZSkgewogICAgICAgIGlmIChyZXNwb25zZSAmJiByZXNwb25zZS5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KHJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlc3BvbnNlOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=");
+      return navigator.serviceWorker.register("data:application/javascript;base64,LyogQ29udHJvbGUgZGUgVmFsaWRhZGUg4oCUIFNlcnZpY2UgV29ya2VyCiAgIENhY2hlIGLDoXNpY28gZG8gYXBwIChhcHAgc2hlbGwpIHBhcmEgZnVuY2lvbmFyIG9mZmxpbmUuCiAgIENvbG9xdWUgZXN0ZSBhcnF1aXZvIG5hIG1lc21hIHBhc3RhIGRvIGluZGV4Lmh0bWwgKHJhaXogZG8gc2l0ZSkuICovCiJ1c2Ugc3RyaWN0IjsKCnZhciBDQUNIRV9OQU1FID0gImNvbnRyb2xlLXZhbGlkYWRlLXYyIjsKCi8qIEFycXVpdm9zIGRvIGFwcCwgcmVsYXRpdm9zIMOgIHBhc3RhIGRlc3RlIHNlcnZpY2Ugd29ya2VyLgogICBDYWRhIHVtIMOpIHRlbnRhZG8gaW5kaXZpZHVhbG1lbnRlOiBzZSBhbGd1bSBuw6NvIGV4aXN0aXIgbmVzdGUKICAgZW5kZXJlw6dvLCBvcyBkZW1haXMgY29udGludWFtIHNlbmRvIGd1YXJkYWRvcy4gKi8KdmFyIFBSRUNBQ0hFID0gWwogICIuLyIsCiAgIi4vaW5kZXguaHRtbCIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuLi9pbmRleC5odG1sIgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKAogICAgICAgIFBSRUNBQ0hFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzZWd1ZSBzZW0gZXN0ZSBhcnF1aXZvICovIH0pOwogICAgICAgIH0pCiAgICAgICk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsKICAgIH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLm1hcChmdW5jdGlvbiAoa2V5KSB7CiAgICAgICAgICBpZiAoa2V5ICE9PSBDQUNIRV9OQU1FKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIH0pCiAgICAgICk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOwogICAgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgcmVxdWVzdCA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwoKICAvKiBOYXZlZ2HDp8OjbyAoYWJyaXIgbyBhcHApOiByZWRlIHByaW1laXJvOyBzZW0gaW50ZXJuZXQsIHVzYSBvIGNhY2hlLiAqLwogIGlmIChyZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXNwb25zZSkgewogICAgICAgIHZhciBjb3B5ID0gcmVzcG9uc2UuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRV9OQU1FKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzcG9uc2U7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuL2luZGV4Lmh0bWwiKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICAgIHJldHVybiBjYWNoZWQgfHwgY2FjaGVzLm1hdGNoKCIuLi9pbmRleC5odG1sIikgfHwgY2FjaGVzLm1hdGNoKCIuLyIpOwogICAgICAgIH0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIERlbWFpcyBhcnF1aXZvcyBkbyBwcsOzcHJpbyBzaXRlOiBjYWNoZSBwcmltZWlybywgcmVkZSBkZXBvaXMsCiAgICAgZ3VhcmRhbmRvIG5vIGNhY2hlIG8gcXVlIGZvciBiYWl4YWRvLiBTaXRlcyBleHRlcm5vcyAoZXguOiBPcGVuCiAgICAgRm9vZCBGYWN0cykgcGFzc2FtIGRpcmV0byBwZWxhIHJlZGUuICovCiAgdmFyIHVybCA9IG5ldyBVUkwocmVxdWVzdC51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwoKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXNwb25zZSkgewogICAgICAgIGlmIChyZXNwb25zZSAmJiByZXNwb25zZS5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KHJlcXVlc3QsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlc3BvbnNlOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=");
     }).catch(function(){ /* sem service worker, o app segue online normalmente */ });
   });
 }
